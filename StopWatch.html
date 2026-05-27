@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ChronoPulse Stopwatch</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Orbitron',sans-serif;
+    height:100vh;
+    overflow:hidden;
+    background:#050816;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+/* Animated Background */
+
+body::before{
+    content:"";
+    position:absolute;
+    width:200%;
+    height:200%;
+    background:
+    radial-gradient(circle at 20% 20%, rgba(37, 255, 255, 0.12), transparent 20%),
+    radial-gradient(circle at 80% 30%, rgba(184, 24, 184, 0.12), transparent 20%),
+    radial-gradient(circle at 50% 80%, rgba(76, 152, 240, 0.12), transparent 20%);
+    animation:bgMove 20s linear infinite;
+}
+
+@keyframes bgMove{
+    0%{transform:translate(0,0);}
+    50%{transform:translate(-10%,-10%);}
+    100%{transform:translate(0,0);}
+}
+
+/* Main Container */
+
+.container{
+    position:relative;
+    width:95%;
+    max-width:450px;
+    padding:30px;
+    border-radius:30px;
+    backdrop-filter:blur(18px);
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    box-shadow:
+    0 0 30px rgba(0,255,255,0.15),
+    inset 0 0 15px rgba(255,255,255,0.05);
+    text-align:center;
+    z-index:10;
+}
+
+/* Title */
+
+.title{
+    font-size:2rem;
+    margin-bottom:20px;
+    letter-spacing:3px;
+    color:#00f7ff;
+    text-shadow:0 0 12px #00f7ff;
+}
+
+/* Circular Ring */
+
+.ring{
+    width:260px;
+    height:260px;
+    margin:0 auto 25px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+    background:
+    radial-gradient(circle,#07101f 55%,transparent 56%),
+    conic-gradient(#00f7ff var(--progress), rgba(255,255,255,0.08) 0deg);
+    animation:pulse 3s infinite;
+}
+
+@keyframes pulse{
+    0%,100%{
+        box-shadow:0 0 25px rgba(0,247,255,0.3);
+    }
+    50%{
+        box-shadow:0 0 45px rgba(0,247,255,0.7);
+    }
+}
+
+/* Time Display */
+
+.time{
+    font-size:2rem;
+    font-weight:700;
+    color:white;
+    text-shadow:
+    0 0 10px #00f7ff,
+    0 0 20px #00f7ff;
+}
+
+/* Controls */
+
+.controls{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+    margin-top:10px;
+}
+
+button{
+    border:none;
+    padding:15px;
+    border-radius:15px;
+    font-size:1rem;
+    font-weight:bold;
+    color:white;
+    cursor:pointer;
+    transition:0.25s;
+    position:relative;
+    overflow:hidden;
+}
+
+button:hover{
+    transform:translateY(-3px) scale(1.03);
+}
+
+button:active{
+    transform:scale(0.95);
+}
+
+.start{
+    background:linear-gradient(135deg,#00ff88,#00c96b);
+    box-shadow:0 0 18px rgba(0,255,136,0.6);
+}
+
+.pause{
+    background:linear-gradient(135deg,#ffb347,#ff7b00);
+    box-shadow:0 0 18px rgba(255,140,0,0.6);
+}
+
+.reset{
+    background:linear-gradient(135deg,#ff416c,#ff1744);
+    box-shadow:0 0 18px rgba(255,0,80,0.6);
+}
+
+.lap{
+    background:linear-gradient(135deg,#00c6ff,#0072ff);
+    box-shadow:0 0 18px rgba(0,140,255,0.6);
+}
+
+/* Lap Section */
+
+.laps{
+    margin-top:25px;
+    max-height:220px;
+    overflow-y:auto;
+    padding-right:5px;
+}
+
+.laps::-webkit-scrollbar{
+    width:5px;
+}
+
+.laps::-webkit-scrollbar-thumb{
+    background:#00f7ff;
+    border-radius:10px;
+}
+
+.lap-item{
+    display:flex;
+    justify-content:space-between;
+    padding:12px 15px;
+    margin-bottom:10px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    animation:slideIn 0.3s ease;
+}
+
+@keyframes slideIn{
+    from{
+        opacity:0;
+        transform:translateX(-20px);
+    }
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+}
+
+.fastest{
+    border-left:4px solid #00f7ff;
+    box-shadow:0 0 12px rgba(0,247,255,0.4);
+}
+
+.slowest{
+    border-left:4px solid #ff9800;
+    box-shadow:0 0 12px rgba(255,152,0,0.4);
+}
+
+/* Theme Toggle */
+
+.theme-toggle{
+    margin-top:18px;
+    background:rgba(255,255,255,0.08);
+    width:100%;
+}
+
+.footer{
+    margin-top:15px;
+    font-size:0.75rem;
+    opacity:0.7;
+    letter-spacing:1px;
+}
+
+@media(max-width:500px){
+
+    .ring{
+        width:220px;
+        height:220px;
+    }
+
+    .time{
+        font-size:1.5rem;
+    }
+
+    button{
+        padding:13px;
+        font-size:0.9rem;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="title">STOPWATCH</div>
+
+    <div class="ring" id="ring">
+        <div class="time" id="display">00:00:00.000</div>
+    </div>
+
+    <div class="controls">
+        <button class="start" id="startBtn">START</button>
+        <button class="pause" id="pauseBtn">PAUSE</button>
+        <button class="reset" id="resetBtn">RESET</button>
+        <button class="lap" id="lapBtn">LAP</button>
+    </div>
+
+    <button class="theme-toggle" id="themeBtn">
+        CHANGE THEME
+    </button>
+
+    <div class="laps" id="laps"></div>
+
+    <div class="footer">
+        SPACE = Start/Pause • L = Lap • R = Reset • T = Theme
+    </div>
+
+</div>
+
+<script>
+
+let startTime = 0;
+let elapsedTime = 0;
+let timerInterval;
+let running = false;
+let lapCounter = 1;
+let laps = [];
+
+const display = document.getElementById("display");
+const lapsContainer = document.getElementById("laps");
+const ring = document.getElementById("ring");
+
+/* THEMES */
+
+const themes = [
+{
+bg:"#050816",
+glow:"#00f7ff"
+},
+{
+bg:"#111",
+glow:"#00ff88"
+},
+{
+bg:"#1b0f2b",
+glow:"#ff00ff"
+},
+{
+bg:"#000",
+glow:"#ff9800"
+}
+];
+
+let themeIndex = 0;
+
+/* FORMAT TIME */
+
+function formatTime(ms){
+
+    let milliseconds = ms % 1000;
+    let seconds = Math.floor(ms / 1000) % 60;
+    let minutes = Math.floor(ms / (1000 * 60)) % 60;
+    let hours = Math.floor(ms / (1000 * 60 * 60));
+
+    return (
+        String(hours).padStart(2,"0") + ":" +
+        String(minutes).padStart(2,"0") + ":" +
+        String(seconds).padStart(2,"0") + "." +
+        String(milliseconds).padStart(3,"0")
+    );
+}
+
+/* UPDATE TIMER */
+
+function updateTime(){
+
+    elapsedTime = Date.now() - startTime;
+
+    display.textContent = formatTime(elapsedTime);
+
+    let progress = (elapsedTime / 100) % 360;
+
+    ring.style.background =
+    `
+    radial-gradient(circle,#07101f 55%,transparent 56%),
+    conic-gradient(#00f7ff ${progress}deg, rgba(255,255,255,0.08) 0deg)
+    `;
+}
+
+/* START */
+
+function startTimer(){
+
+    if(running) return;
+
+    running = true;
+
+    startTime = Date.now() - elapsedTime;
+
+    timerInterval = setInterval(updateTime,10);
+
+}
+
+/* PAUSE */
+
+function pauseTimer(){
+
+    running = false;
+
+    clearInterval(timerInterval);
+
+}
+
+/* RESET */
+
+function resetTimer(){
+
+    running = false;
+
+    clearInterval(timerInterval);
+
+    elapsedTime = 0;
+
+    lapCounter = 1;
+
+    laps = [];
+
+    display.textContent = "00:00:00.000";
+
+    lapsContainer.innerHTML = "";
+
+}
+
+/* LAP */
+
+function addLap(){
+
+    if(elapsedTime === 0) return;
+
+    laps.push(elapsedTime);
+
+    renderLaps();
+
+    lapCounter++;
+
+}
+
+/* RENDER LAPS */
+
+function renderLaps(){
+
+    lapsContainer.innerHTML = "";
+
+    let fastest = Math.min(...laps);
+    let slowest = Math.max(...laps);
+
+    laps.forEach((lap,index)=>{
+
+        const lapDiv = document.createElement("div");
+
+        lapDiv.classList.add("lap-item");
+
+        if(lap === fastest){
+            lapDiv.classList.add("fastest");
+        }
+
+        if(lap === slowest){
+            lapDiv.classList.add("slowest");
+        }
+
+        lapDiv.innerHTML = `
+            <span>Lap ${index + 1}</span>
+            <span>${formatTime(lap)}</span>
+        `;
+
+        lapsContainer.prepend(lapDiv);
+
+    });
+
+}
+
+/* THEME SWITCH */
+
+function switchTheme(){
+
+    themeIndex++;
+
+    if(themeIndex >= themes.length){
+        themeIndex = 0;
+    }
+
+    document.body.style.background = themes[themeIndex].bg;
+
+    document.querySelector(".title").style.color =
+    themes[themeIndex].glow;
+
+    document.querySelector(".title").style.textShadow =
+    `0 0 12px ${themes[themeIndex].glow}`;
+
+}
+
+/* BUTTONS */
+
+document.getElementById("startBtn")
+.addEventListener("click",startTimer);
+
+document.getElementById("pauseBtn")
+.addEventListener("click",pauseTimer);
+
+document.getElementById("resetBtn")
+.addEventListener("click",resetTimer);
+
+document.getElementById("lapBtn")
+.addEventListener("click",addLap);
+
+document.getElementById("themeBtn")
+.addEventListener("click",switchTheme);
+
+/* KEYBOARD SHORTCUTS */
+
+document.addEventListener("keydown",(e)=>{
+
+    if(e.code === "Space"){
+
+        e.preventDefault();
+
+        running ? pauseTimer() : startTimer();
+    }
+
+    if(e.key.toLowerCase() === "r"){
+        resetTimer();
+    }
+
+    if(e.key.toLowerCase() === "l"){
+        addLap();
+    }
+
+    if(e.key.toLowerCase() === "t"){
+        switchTheme();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
